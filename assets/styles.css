@@ -122,3 +122,11 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
  .about-story{grid-template-columns:1fr;gap:18px;padding:40px 0}
  .about-approach .section-head{grid-template-columns:1fr;gap:12px}
 }
+
+
+/* V7: Pitamaas profile and LinkedIn header links */
+.nav-profile,.nav-linkedin{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 12px;border:1px solid var(--royal,#2864DC);border-radius:4px;color:var(--navy,#102B4E)!important;font-size:11px;font-weight:700;text-decoration:none!important;white-space:nowrap;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.nav-profile:hover,.nav-linkedin:hover{background:var(--royal,#2864DC);border-color:var(--royal,#2864DC);color:#fff!important}
+.linkedin-icon{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:3px;background:var(--royal,#2864DC);color:#fff;font-size:11px;font-weight:800;line-height:1}
+.nav-linkedin:hover .linkedin-icon{background:#fff;color:var(--royal,#2864DC)}
+@media(max-width:850px){.nav-profile,.nav-linkedin{width:100%;padding:13px 12px;justify-content:flex-start}.nav-cta{display:block;text-align:center}}
