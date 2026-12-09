@@ -58,3 +58,9 @@ VERSION 5 UPDATE
 - Updated homepage and About page portrait framing to avoid unnecessary cropping.
 - Added +91 82838 54439 as a clickable phone link and WhatsApp contact link.
 - Added phone contact shortcut in page footers.
+
+
+VERSION 7 UPDATE
+- Added a Pitamaas Profile link and a LinkedIn link to the top navigation on all six pages.
+- The Pitamaas company profile PDF is stored at assets/pitamaas-company-profile.pdf and opens in a new browser tab.
+- Keep the assets folder structure intact when uploading to GitHub/Cloudflare Pages.
