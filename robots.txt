@@ -1,0 +1,19 @@
+# Public pages are available for search discovery.
+User-agent: *
+Allow: /
+
+# OpenAI search crawler
+User-agent: OAI-SearchBot
+Allow: /
+
+# Other commonly used search and answer-engine crawlers
+User-agent: Googlebot
+Allow: /
+User-agent: Bingbot
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://mangalsinghkhosa.com/sitemap.xml
