@@ -1,0 +1,8 @@
+{
+  "name": "mangal-singh-khosa-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:blogs": "node scripts/build-blogs.mjs"
+  }
+}
