@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-const ROOT=process.cwd(), POSTS_DIR=path.join(ROOT,"content/posts"), BLOG_DIR=path.join(ROOT,"blogs");
+const ROOT=process.cwd(), POSTS_DIR=path.join(ROOT,"content/posts"), OUT_DIR=path.join(ROOT,"dist"), BLOG_DIR=path.join(OUT_DIR,"blogs");
 const BASE_URL="https://mangalsinghkhosa.com", AUTHOR="Mangal Singh Khosa";
 const PERSON_ID=BASE_URL+"/#person", WEBSITE_ID=BASE_URL+"/#website";
 const START="<!-- CMS-POSTS:START -->", END="<!-- CMS-POSTS:END -->";
@@ -71,7 +71,7 @@ function makeArticle(p){
  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="index,follow"><meta name="generator" content="Khosa Blog CMS"><title>'+esc(p.seo_title||p.title+" | "+AUTHOR)+'</title><meta name="description" content="'+desc+'"><link rel="canonical" href="'+url+'"><meta property="og:type" content="article"><meta property="og:title" content="'+title+'"><meta property="og:description" content="'+desc+'"><meta property="og:site_name" content="'+AUTHOR+'"><meta property="og:url" content="'+url+'"><meta property="og:image" content="'+esc(cover)+'"><meta property="og:locale" content="en_IN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+title+'"><meta name="twitter:description" content="'+desc+'"><meta name="twitter:image" content="'+esc(cover)+'"><meta name="author" content="'+AUTHOR+'"><meta name="theme-color" content="#102B4E"><link rel="stylesheet" href="../assets/styles.css"><script type="application/ld+json">'+JSON.stringify(schema)+'</script></head><body><a class="skip-link" href="#main-content">Skip to main content</a>'+nav+'<main id="main-content"><section class="wrap article-wrap"><article class="article"><p class="eyebrow">'+category+'</p><h1>'+title+'</h1><p class="article-meta">'+AUTHOR.toUpperCase()+' · IDEAS &amp; INSIGHTS · '+esc(p.date)+'</p>'+img+lead+markdownToHtml(p.body)+'<p class="notice">These are general professional perspectives, not a substitute for a business-specific assessment. Recommendations should be adapted to the facts and context of each organization.</p><p><a class="text-link" href="../blogs.html">← BACK TO IDEAS &amp; INSIGHTS</a></p></article></section></main><footer class="footer"><span>© <span data-year=""></span> Mangal Singh Khosa. All rights reserved.</span><div class="footer-links"><a href="https://www.linkedin.com/in/khosa-mangal-singh/" rel="noopener" target="_blank">LinkedIn ↗</a><a href="../contact.html">Contact</a></div></footer><script src="../assets/site.js"></script></body></html>';
 }
 function updateListing(posts){
- const file=path.join(ROOT,"blogs.html");let html=fs.readFileSync(file,"utf8");
+ const file=path.join(OUT_DIR,"blogs.html");let html=fs.readFileSync(file,"utf8");
  if(!html.includes(START)||!html.includes(END))throw Error("blogs.html CMS markers missing; will not alter legacy listing.");
  const cards=[...posts].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map((p,i)=>'<article class="blog-card"><span class="meta">'+String(i+1).padStart(2,"0")+" / "+esc(p.category.toUpperCase())+'</span><div><h2><a href="blogs/'+esc(p.slug)+'.html">'+esc(p.title)+'</a></h2><p>'+esc(p.description)+'</p></div><a href="blogs/'+esc(p.slug)+'.html">READ ↗</a></article>').join("");
  const section=cards?'<section class="wrap blog-list cms-blog-list" aria-label="New articles">'+cards+"</section>":"";
@@ -79,7 +79,7 @@ function updateListing(posts){
  fs.writeFileSync(file,html.slice(0,start)+rep+html.slice(end));
 }
 function updateSitemap(posts){
- const file=path.join(ROOT,"sitemap.xml");let xml=fs.readFileSync(file,"utf8");
+ const file=path.join(OUT_DIR,"sitemap.xml");let xml=fs.readFileSync(file,"utf8");
  for(const p of posts){
   const loc=BASE_URL+"/blogs/"+p.slug+".html",tag="<loc>"+loc+"</loc>",idx=xml.indexOf(tag);
   const entry="  <url>\n    "+tag+"\n    <lastmod>"+esc(p.date).slice(0,10)+"</lastmod>\n  </url>";
@@ -89,6 +89,15 @@ function updateSitemap(posts){
  fs.writeFileSync(file,xml);
 }
 function main(){
+ if(fs.existsSync(OUT_DIR))fs.rmSync(OUT_DIR,{recursive:true,force:true});
+ fs.mkdirSync(OUT_DIR,{recursive:true});
+ const excluded=new Set([".git",".github",".pages.yml","content","scripts","node_modules","dist","package.json","package-lock.json",".node-version","BLOG-CMS-SETUP.md"]);
+ for(const item of fs.readdirSync(ROOT,{withFileTypes:true})){
+  if(excluded.has(item.name))continue;
+  const src=path.join(ROOT,item.name),dest=path.join(OUT_DIR,item.name);
+  if(item.isDirectory())fs.cpSync(src,dest,{recursive:true});else fs.copyFileSync(src,dest);
+ }
+ fs.mkdirSync(BLOG_DIR,{recursive:true});
  const posts=readPosts(),seen=new Set();
  for(const p of posts){
   if(seen.has(p.slug))throw Error("Duplicate blog slug: "+p.slug);seen.add(p.slug);
