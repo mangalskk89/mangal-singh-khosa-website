@@ -37,13 +37,21 @@ function scalar(v=""){
  return s;
 }
 function parsePost(src,file){
- const m=src.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);if(!m)throw Error(file+": missing YAML front matter.");
- const d={};let active=null;
- for(const line of m[1].split(/\r?\n/)){
-  if(!line.trim()||line.trim().startsWith("#"))continue;
-  const item=line.match(/^\s+-\s+(.+)$/);if(item&&active){d[active].push(scalar(item[1]));continue;}
-  const f=line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);if(!f)continue;
-  const key=f[1],val=f[2];if(!val&&key==="tags"){d[key]=[];active=key;}else{active=null;d[key]=scalar(val);}
+ const m=src.match(/^---\\r?\\n([\\s\\S]*?)\\r?\\n---\\r?\\n?([\\s\\S]*)$/);if(!m)throw Error(file+": missing YAML front matter.");
+ const d={},lines=m[1].split(/\\r?\\n/);let active=null;
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];if(!line.trim()||line.trim().startsWith("#"))continue;
+  const item=line.match(/^\\s+-\\s+(.+)$/);if(item&&active){d[active].push(scalar(item[1]));continue;}
+  const f=line.match(/^([A-Za-z0-9_-]+):\\s*(.*)$/);if(!f)continue;
+  const key=f[1],val=f[2];
+  if(val===">-"||val===">"||val==="|-"||val==="|"){
+   const block=[];let j=i+1;
+   while(j<lines.length&&(!lines[j].trim()||/^\\s+/.test(lines[j]))){block.push(lines[j].replace(/^\\s{2}/,""));j++;}
+   while(block.length&&!block[block.length-1].trim())block.pop();
+   d[key]=val.startsWith(">")?block.map(x=>x.trim()).filter(Boolean).join(" "):block.join("\\n").trim();
+   i=j-1;active=null;continue;
+  }
+  if(!val&&key==="tags"){d[key]=[];active=key;}else{active=null;d[key]=scalar(val);}
  }
  for(const k of ["title","slug","date","category","description"])if(!d[k])throw Error(file+": missing "+k+".");
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(d.slug))throw Error(file+": invalid slug.");
