@@ -110,4 +110,4 @@ The objective should be to identify the right customer segment, communicate the 
 **A business should not always try to become the cheapest option. It should build enough value and credibility to become the preferred option.**
 
 — Mangal Singh Khosa  
-Sales & Marketing | Business Growth Strategy
+Sales &amp; Marketing | Business Growth Strategist
