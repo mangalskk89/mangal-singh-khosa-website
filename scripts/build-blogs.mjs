@@ -4,7 +4,7 @@ const ROOT=process.cwd(), POSTS_DIR=path.join(ROOT,"content/posts"), OUT_DIR=pat
 const BASE_URL="https://mangalsinghkhosa.com", AUTHOR="Mangal Singh Khosa";
 const PERSON_ID=BASE_URL+"/#person", WEBSITE_ID=BASE_URL+"/#website";
 const START="<!-- CMS-POSTS:START -->", END="<!-- CMS-POSTS:END -->";
-const esc=(v="")=>String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const esc=(v="")=>String(v).replace(/&amp;/g,"&").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
 function safeUrl(v){const u=String(v||"").trim();return /^(https?:\/\/|\/|#)/i.test(u)?u:"#";}
 function inline(s){
  let h=esc(s);
