@@ -1,0 +1,60 @@
+media:
+  - name: media
+    label: Blog media
+    input: assets/blogs
+    output: /assets/blogs
+
+content:
+  - name: posts
+    label: Blog posts
+    type: collection
+    path: content/posts
+    filename: "{primary}.md"
+    view:
+      fields: [title, date, category, description, cover_image, draft]
+      primary: title
+      sort: date
+      order: desc
+    fields:
+      - name: title
+        label: Blog title
+        type: string
+        required: true
+      - name: slug
+        label: URL slug
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          message: Use lowercase words separated by hyphens.
+      - name: date
+        label: Publication date
+        type: date
+        required: true
+      - name: category
+        label: Category
+        type: string
+        required: true
+      - name: description
+        label: Short description
+        type: text
+        required: true
+      - name: cover_image
+        label: Cover image
+        type: image
+        options:
+          media: media
+      - name: seo_title
+        label: SEO title
+        type: string
+      - name: seo_description
+        label: SEO meta description
+        type: text
+      - name: draft
+        label: Draft (do not publish)
+        type: boolean
+        default: false
+      - name: body
+        label: Article content
+        type: rich-text
+        required: true
